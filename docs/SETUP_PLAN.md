@@ -1,0 +1,151 @@
+# Setup plan — Cafe POS backend
+
+Work top to bottom. Each phase ends with its done-when checks, `php artisan test`, Pint, and a commit.
+
+---
+
+## Phase 0 — Preflight
+
+- [ ] Report `php -v`, `php artisan --version`, `composer -V`, MySQL version, Redis availability, OS.
+- [ ] `git init` if needed; `.gitignore` covers `.env`, `/vendor`, `/node_modules`, `/storage/*.key`.
+- [ ] Create MySQL database `cafe_pos` and `cafe_pos_test`; set `.env` and `.env.testing`.
+- [ ] Set `APP_TIMEZONE=UTC`, `APP_LOCALE=en`.
+
+**Done when:** `php artisan migrate:status` connects to MySQL; versions are written in the progress log.
+
+## Phase 1 — Packages and config
+
+- [ ] `php artisan install:api` (Sanctum + `routes/api.php`).
+- [ ] Install: `laravel/horizon`, `predis/predis` (or phpredis), `filament/filament`, `barryvdh/laravel-dompdf`, `maatwebsite/excel`.
+- [ ] Dev: `laravel/telescope`, `larastan/larastan`, Pint (already present).
+- [ ] Queues `sync`, `whatsapp`, `ai`, `reports` in Horizon config with priorities in that order.
+- [ ] `AppServiceProvider`: prevent lazy loading (non-prod), strict mode, `Model::shouldBeStrict()` in local.
+- [ ] Rate limiters: `api` (120/min per tenant), `sync` (30/min), `otp` (5/min per phone).
+- [ ] JSON error rendering per CLAUDE.md format.
+
+**Done when:** `php artisan horizon` (or `queue:work`) starts; a test route returns the JSON error format; Larastan runs.
+
+## Phase 2 — Migrations and seeders
+
+- [ ] One migration per table from `docs/cafe-pos-architecture-and-schema.md` section 10, in dependency order.
+- [ ] Add `activity_logs` (functional spec section 0).
+- [ ] Seeders: plans (free, pro, business), features (all keys used in the spec), plan_features, expense categories, demo tenant (`DemoCafeSeeder`).
+
+Feature keys: `loyalty`, `stock`, `qr_ordering`, `monthly_tabs`, `theft_alerts`, `supplier_dues`, `monthly_pnl`, `multi_outlet`, `gst_summary`, `ca_access`, `ca_export`, `ai_menu_scan` (limit), `staff_users` (limit), `whatsapp_msgs` (limit).
+
+**Done when:** `php artisan migrate:fresh --seed` runs clean; `SHOW INDEX` on `bills` matches the schema doc.
+
+## Phase 3 — Models, enums, tenancy
+
+- [ ] Models for every table with casts, relations, `$fillable`.
+- [ ] `BelongsToTenant` trait (global scope + creating hook) on all tenant models.
+- [ ] Enums for every ENUM column.
+- [ ] Factories for tenant, outlet, user, device, item, customer, bill.
+- [ ] `Support\Money`, `Support\BillNumber`.
+
+**Done when:** a test proves tenant A can't read tenant B's items, bills or customers through any model query.
+
+## Phase 4 — Auth and devices
+
+- [ ] `POST /auth/otp`, `POST /auth/verify` (SMS via interface; `log` driver locally).
+- [ ] Sign-up creates tenant + outlet A1 + owner user + subscription (Free).
+- [ ] `POST /devices/register` → Sanctum token bound to device → tenant + outlet.
+- [ ] `POST /auth/pin` staff PIN login on a device; 5 wrong → 5-min lock.
+- [ ] Staff CRUD (owner only); `ResolveTenant`, `EnsureRole` middleware.
+- [ ] `ActivityLogger` service + `auth.*`, `tenant.created`, `device.*`, `staff.*` events.
+
+**Done when:** feature tests cover sign-up, device token, PIN lock, role denial; no OTP or PIN appears in any log.
+
+## Phase 5 — Plans, entitlements, subscriptions
+
+- [ ] `Entitlements` service (resolution order from schema doc section 5) + Redis cache + invalidation.
+- [ ] `feature:{key}` middleware → 402 `feature_locked`.
+- [ ] `feature_usage` counting for limit features.
+- [ ] `GET /entitlements`, `GET /subscription`, `POST /subscription/trial`, `POST /subscription/autopay` (gateway interface + fake).
+- [ ] Subscription state machine: trial → active → past_due → expired / cancelled; webhook endpoint for gateway.
+- [ ] `feature_change_logs` written by an observer on plan_features, overrides, add-ons.
+
+**Done when:** tests cover kill switch, override beats plan, expired add-on ignored, billing works on expired plan, cache clears on change.
+
+## Phase 6 — Menu and menu scan
+
+- [ ] CRUD: categories, items, variants, add-on groups, add-ons, combos, tax rates, dining tables.
+- [ ] `GET /sync/pull?since=` returns menu, settings, customers, entitlements deltas + tombstones.
+- [ ] Menu scan: upload images → `menu_scans` row → `ScanMenuWithAI` job (Gemini interface + fake) → `review` status → `POST /menu/scans/{id}/confirm` creates items in one transaction.
+- [ ] Price change > 20% → `menu.price_changed` + alert hook.
+
+**Done when:** pull returns only changed rows; scan confirm is atomic; `ai_menu_scan` limit enforced.
+
+## Phase 7 — Billing sync (core)
+
+- [ ] `POST /sync/push` with bills, bill_items, addons, payments, bill_events, expenses, cash_days (max 50 per type).
+- [ ] Idempotent upsert on `client_uuid`; per-record result in response.
+- [ ] Server recomputes totals; mismatch logged to `sync_logs.errors`.
+- [ ] After commit dispatch: `UpdateDailySummaries`, `UpdateItemDailySales`, `EvaluateLeakageRules`, `DeductStock` (queue `sync`).
+- [ ] Tab payments update `customer_ledger` and cached balance.
+
+**Done when:** pushing the same batch twice gives identical DB state; 50-bill batch < 500 ms locally; summaries match raw bills in a test.
+
+## Phase 8 — Customers, expenses, suppliers, stock, day close
+
+- [ ] Customers CRUD, tabs (Pro), loyalty rules + ledger (Pro).
+- [ ] Expenses CRUD + voice/photo parse jobs (AI interface + fake).
+- [ ] Suppliers, supplier bills, payments, due reminders.
+- [ ] Ingredients, recipes, outlet stock, stock movements, low-stock check.
+- [ ] `POST /cash-days/close` with expected vs counted; reopen (owner only).
+- [ ] All log events from functional spec sections 8–12.
+
+**Done when:** each module has feature tests incl. locked-feature 402 and cross-tenant isolation.
+
+## Phase 9 — Alerts, notifications, scheduler
+
+- [ ] `AlertEngine` with rules from functional spec section 14; per-tenant thresholds in `alert_rules`.
+- [ ] `WhatsAppChannel` (log driver + provider interface) writing `whatsapp_messages`; retry job.
+- [ ] Scheduler entries from functional spec section 19 (tenant timezone for nightly summary).
+- [ ] Nightly summary, tab statements (PDF via dompdf), trial reminders.
+
+**Done when:** a cancelled-after-print bill raises a critical alert and a queued WhatsApp message; `schedule:list` matches the spec.
+
+## Phase 10 — Reports API
+
+- [ ] `GET /reports/daily`, `/reports/items`, `/reports/hourly`, `/reports/staff`, `/reports/pnl` (Pro), `/reports/gst` (Business).
+- [ ] Read only summary tables; `RecalculateYesterday` job.
+
+**Done when:** every report endpoint runs ≤ 5 queries (assert in tests).
+
+## Phase 11 — Super-admin panel (Filament, `/admin`)
+
+- [ ] Admin auth on `admin_users`.
+- [ ] Resources: tenants (plan, usage, devices, last sync), plans, features, plan × feature toggle grid, overrides, add-ons, subscriptions, payments, change log, sync health.
+- [ ] Actions: extend trial, suspend/reactivate, bulk grandfather, read-only impersonation (time-limited, logged).
+- [ ] Theme from `docs/cafe-pos-color-palettes.md` (Ultraviolet light, Midnight neon dark).
+
+**Done when:** every admin action writes `feature_change_logs` or `activity_logs`.
+
+## Phase 12 — CA panel (Filament, `/ca`)
+
+- [ ] CA login (`users.role = ca`), read-only views: GST summary, monthly P&L, expenses, sales.
+- [ ] Export request → queued job → Excel/CSV/Tally XML in storage → download link.
+
+**Done when:** CA can't see another tenant or write anything (tests).
+
+## Phase 13 — Hardening
+
+- [ ] Larastan level 6 clean; Pint clean.
+- [ ] `EXPLAIN` every report and sync query; no full scans on tenant tables.
+- [ ] Load test: 50 concurrent devices pushing 50-bill batches.
+- [ ] API docs (Scribe or OpenAPI) for the Flutter developer.
+- [ ] Production checklist: `config:cache`, `route:cache`, `event:cache`, OPcache, Octane decision, Sentry, backups, Horizon supervisor.
+
+**Done when:** all checks pass and API docs are generated.
+
+---
+
+## Progress log
+
+| Phase | Date | Notes / skipped |
+|---|---|---|
+| | | |
+| 0 | 2026-12-17 | PHP 8.3.29, Laravel 13.48, Composer 2.4.1, MariaDB 10.4.32 (XAMPP, not MySQL; driver `mariadb`), Windows 11. No Redis installed. Enabled `intl` in php.ini. DBs `cafe_pos`, `cafe_pos_test` created. |
+| 1 | 2026-12-17 | All packages installed (Horizon via --ignore-platform-req pcntl/posix; Windows). Horizon cannot run locally (no Redis/pcntl); use `queue:work` with database queue; switch to redis on Linux prod. JSON error format `{error:{code,message,details}}` chosen (none was specified). Rate limiters, strict mode, Larastan lvl 6 done. |
+| 2 | — | BLOCKED: `docs/cafe-pos-architecture-and-schema.md` is missing from docs/. |
