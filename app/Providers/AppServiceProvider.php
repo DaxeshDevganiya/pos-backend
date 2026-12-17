@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\MenuAiParser;
 use App\Contracts\PaymentGateway;
 use App\Contracts\SmsSender;
 use App\Enums\FeatureChangeLogEntity;
@@ -14,6 +15,7 @@ use App\Models\TenantFeatureOverride;
 use App\Observers\FeatureChangeLogObserver;
 use App\Services\Billing\FakeGateway;
 use App\Services\Entitlements;
+use App\Services\MenuAi\FakeMenuAiParser;
 use App\Services\Sms\LogSmsSender;
 use App\Support\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -30,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Entitlements::class);
         $this->app->singleton(PaymentGateway::class, FakeGateway::class);
         $this->app->bind(SmsSender::class, LogSmsSender::class);
+        $this->app->bind(MenuAiParser::class, FakeMenuAiParser::class);
     }
 
     public function boot(): void

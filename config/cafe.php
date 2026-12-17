@@ -24,4 +24,9 @@ return [
         'retry_every_hours' => 24,
         'grace_days' => 7,       // past_due keeps paid features this long, then expired
     ],
+    'menu' => [
+        'price_alert_pct' => 20,       // price change above this % raises menu.price_changed alert
+        'ocr_min_confidence' => 70,    // on-device OCR below this goes to the AI fallback
+        'scan_max_images' => 5,
+    ],
 ];
