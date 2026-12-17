@@ -2,14 +2,11 @@
 
 namespace App\Jobs;
 
+use App\Services\AlertEngine;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-/**
- * Checks newly synced bill_events against the tenant's leakage rules (cancel after print, excess
- * cancellations/discounts). Dispatched by sync push from Phase 7; the rules themselves are the
- * AlertEngine, built in Phase 9, so until then this job deliberately does nothing.
- */
+/** Checks newly synced bill_events against the tenant's leakage rules (AlertEngine). */
 class EvaluateLeakageRules implements ShouldQueue
 {
     use Queueable;
@@ -20,8 +17,8 @@ class EvaluateLeakageRules implements ShouldQueue
         $this->onQueue('sync');
     }
 
-    public function handle(): void
+    public function handle(AlertEngine $engine): void
     {
-        // Phase 9: app(AlertEngine::class)->evaluateEvents($this->tenantId, $this->eventIds);
+        $engine->evaluateEvents($this->tenantId, $this->eventIds);
     }
 }

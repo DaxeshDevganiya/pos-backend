@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlertController;
 use App\Http\Controllers\Auth\OtpController;
 use App\Http\Controllers\Auth\PinController;
 use App\Http\Controllers\CashDayController;
@@ -101,6 +102,12 @@ Route::prefix('v1')->group(function () {
             });
 
             Route::middleware('role:owner,manager')->group(function () {
+                Route::middleware('feature:theft_alerts')->group(function () {
+                    Route::get('alerts', [AlertController::class, 'index']);
+                    Route::post('alerts/{id}/acknowledge', [AlertController::class, 'acknowledge'])->whereNumber('id');
+                    Route::get('alert-rules', [AlertController::class, 'rules']);
+                    Route::put('alert-rules/{type}', [AlertController::class, 'updateRule']);
+                });
                 Route::delete('customers/{id}', [CustomerController::class, 'destroy'])->whereNumber('id');
                 Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy']);
                 Route::apiResource('loyalty-rules', LoyaltyRuleController::class)->parameters(['loyalty-rules' => 'id'])->middleware('feature:loyalty');

@@ -6,6 +6,7 @@ use App\Contracts\ExpenseAiParser;
 use App\Contracts\MenuAiParser;
 use App\Contracts\PaymentGateway;
 use App\Contracts\SmsSender;
+use App\Contracts\WhatsAppProvider;
 use App\Enums\FeatureChangeLogEntity;
 use App\Models\Feature;
 use App\Models\Plan;
@@ -19,6 +20,7 @@ use App\Services\Entitlements;
 use App\Services\ExpenseAi\FakeExpenseAiParser;
 use App\Services\MenuAi\FakeMenuAiParser;
 use App\Services\Sms\LogSmsSender;
+use App\Services\WhatsApp\LogWhatsAppProvider;
 use App\Support\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PaymentGateway::class, FakeGateway::class);
         $this->app->bind(SmsSender::class, LogSmsSender::class);
         $this->app->bind(MenuAiParser::class, FakeMenuAiParser::class);
+        $this->app->bind(WhatsAppProvider::class, LogWhatsAppProvider::class);
         $this->app->bind(ExpenseAiParser::class, FakeExpenseAiParser::class);
     }
 

@@ -9,6 +9,7 @@ use App\Jobs\UpdateDailySummaries;
 use App\Models\CashDay;
 use App\Models\Outlet;
 use App\Services\ActivityLogger;
+use App\Services\AlertEngine;
 use App\Services\AlertService;
 use App\Support\Money;
 use App\Support\TenantClock;
@@ -73,7 +74,8 @@ class CashDayController extends Controller
         $day->refresh();
 
         $short = Money::from((string) $day->expected_cash)->sub(Money::from((string) $day->counted_cash));
-        if ($short->paise() > (int) config('cafe.day_close.short_alert', 100) * 100) {
+        $rule = app(AlertEngine::class)->config($tenant, 'cash_mismatch');
+        if ($rule !== null && $short->paise() > (int) round((float) ($rule['short_amount'] ?? config('cafe.day_close.short_alert', 100)) * 100)) {
             $alerts->raise($tenant, AlertType::CashMismatch, "Cash short by ₹{$short->toDecimal()} on {$date}.", AlertSeverity::Warning,
                 ['expected' => (string) $day->expected_cash, 'counted' => (string) $day->counted_cash], 'cash_days', $day->id, $outlet, null, $date);
         }
