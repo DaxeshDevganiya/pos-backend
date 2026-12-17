@@ -27,15 +27,12 @@ class ActivityLog extends Model
         'occurred_at',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'actor_type' => ActivityLogActorType::class,
-            'data' => 'array',
-            'occurred_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'actor_type' => ActivityLogActorType::class,
+        'data' => 'array',
+        'occurred_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

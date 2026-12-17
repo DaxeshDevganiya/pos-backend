@@ -25,16 +25,13 @@ class CustomerLedger extends Model
         'entry_date',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'type' => CustomerLedgerType::class,
-            'amount' => 'decimal:2',
-            'mode' => CustomerLedgerMode::class,
-            'entry_date' => 'date',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'type' => CustomerLedgerType::class,
+        'amount' => 'decimal:2',
+        'mode' => CustomerLedgerMode::class,
+        'entry_date' => 'date',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

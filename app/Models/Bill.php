@@ -47,26 +47,23 @@ class Bill extends Model
         'synced_at',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'order_type' => BillOrderType::class,
-            'status' => BillStatus::class,
-            'subtotal' => 'decimal:2',
-            'discount' => 'decimal:2',
-            'tax_total' => 'decimal:2',
-            'cgst' => 'decimal:2',
-            'sgst' => 'decimal:2',
-            'igst' => 'decimal:2',
-            'round_off' => 'decimal:2',
-            'total' => 'decimal:2',
-            'is_gst_bill' => 'boolean',
-            'billed_at' => 'datetime',
-            'business_date' => 'date',
-            'synced_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'order_type' => BillOrderType::class,
+        'status' => BillStatus::class,
+        'subtotal' => 'decimal:2',
+        'discount' => 'decimal:2',
+        'tax_total' => 'decimal:2',
+        'cgst' => 'decimal:2',
+        'sgst' => 'decimal:2',
+        'igst' => 'decimal:2',
+        'round_off' => 'decimal:2',
+        'total' => 'decimal:2',
+        'is_gst_bill' => 'boolean',
+        'billed_at' => 'datetime',
+        'business_date' => 'date',
+        'synced_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

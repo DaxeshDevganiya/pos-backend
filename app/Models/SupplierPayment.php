@@ -23,15 +23,12 @@ class SupplierPayment extends Model
         'paid_on',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'amount' => 'decimal:2',
-            'mode' => SupplierPaymentMode::class,
-            'paid_on' => 'date',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'mode' => SupplierPaymentMode::class,
+        'paid_on' => 'date',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

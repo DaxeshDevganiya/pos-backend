@@ -19,13 +19,10 @@ class TenantSetting extends Model
         'value',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'value' => 'array',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'value' => 'array',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

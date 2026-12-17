@@ -27,20 +27,17 @@ class CashDay extends Model
         'closed_at',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'business_date' => 'date',
-            'opening_cash' => 'decimal:2',
-            'cash_sales' => 'decimal:2',
-            'cash_expenses' => 'decimal:2',
-            'expected_cash' => 'decimal:2',
-            'counted_cash' => 'decimal:2',
-            'difference' => 'decimal:2',
-            'closed_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'business_date' => 'date',
+        'opening_cash' => 'decimal:2',
+        'cash_sales' => 'decimal:2',
+        'cash_expenses' => 'decimal:2',
+        'expected_cash' => 'decimal:2',
+        'counted_cash' => 'decimal:2',
+        'difference' => 'decimal:2',
+        'closed_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

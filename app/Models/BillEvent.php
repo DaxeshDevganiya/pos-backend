@@ -30,17 +30,14 @@ class BillEvent extends Model
         'business_date',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'action' => BillEventAction::class,
-            'amount' => 'decimal:2',
-            'meta' => 'array',
-            'occurred_at' => 'datetime',
-            'business_date' => 'date',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'action' => BillEventAction::class,
+        'amount' => 'decimal:2',
+        'meta' => 'array',
+        'occurred_at' => 'datetime',
+        'business_date' => 'date',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

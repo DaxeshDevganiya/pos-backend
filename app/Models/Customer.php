@@ -17,6 +17,7 @@ class Customer extends Model
 
     /** @use HasFactory<CustomerFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     protected $table = 'customers';
@@ -37,18 +38,15 @@ class Customer extends Model
         'whatsapp_opt_in',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'type' => CustomerType::class,
-            'tab_enabled' => 'boolean',
-            'credit_limit' => 'decimal:2',
-            'tab_balance' => 'decimal:2',
-            'last_visit_at' => 'datetime',
-            'whatsapp_opt_in' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'type' => CustomerType::class,
+        'tab_enabled' => 'boolean',
+        'credit_limit' => 'decimal:2',
+        'tab_balance' => 'decimal:2',
+        'last_visit_at' => 'datetime',
+        'whatsapp_opt_in' => 'boolean',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

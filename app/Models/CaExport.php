@@ -24,16 +24,13 @@ class CaExport extends Model
         'requested_by',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'period_start' => 'date',
-            'period_end' => 'date',
-            'format' => CaExportFormat::class,
-            'status' => CaExportStatus::class,
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'period_start' => 'date',
+        'period_end' => 'date',
+        'format' => CaExportFormat::class,
+        'status' => CaExportStatus::class,
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

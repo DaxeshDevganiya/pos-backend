@@ -27,14 +27,11 @@ class SyncLog extends Model
         'app_version',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'direction' => SyncLogDirection::class,
-            'errors' => 'array',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'direction' => SyncLogDirection::class,
+        'errors' => 'array',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

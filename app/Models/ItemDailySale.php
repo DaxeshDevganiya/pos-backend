@@ -22,15 +22,12 @@ class ItemDailySale extends Model
         'revenue',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'business_date' => 'date',
-            'qty' => 'decimal:3',
-            'revenue' => 'decimal:2',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'business_date' => 'date',
+        'qty' => 'decimal:3',
+        'revenue' => 'decimal:2',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

@@ -26,19 +26,16 @@ class TabStatement extends Model
         'sent_at',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'period_start' => 'date',
-            'period_end' => 'date',
-            'opening' => 'decimal:2',
-            'charges' => 'decimal:2',
-            'payments' => 'decimal:2',
-            'closing' => 'decimal:2',
-            'sent_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'period_start' => 'date',
+        'period_end' => 'date',
+        'opening' => 'decimal:2',
+        'charges' => 'decimal:2',
+        'payments' => 'decimal:2',
+        'closing' => 'decimal:2',
+        'sent_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

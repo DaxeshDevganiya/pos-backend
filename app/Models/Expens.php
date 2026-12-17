@@ -32,17 +32,14 @@ class Expens extends Model
         'business_date',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'amount' => 'decimal:2',
-            'mode' => ExpensMode::class,
-            'source' => ExpensSource::class,
-            'gst_amount' => 'decimal:2',
-            'business_date' => 'date',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'mode' => ExpensMode::class,
+        'source' => ExpensSource::class,
+        'gst_amount' => 'decimal:2',
+        'business_date' => 'date',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

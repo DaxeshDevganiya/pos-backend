@@ -16,13 +16,10 @@ class PlanFeature extends Model
         'limit_value',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'enabled' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'enabled' => 'boolean',
+    ];
 
     /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo

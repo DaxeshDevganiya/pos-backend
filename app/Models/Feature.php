@@ -20,15 +20,12 @@ class Feature extends Model
         'is_active',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'type' => FeatureType::class,
-            'limit_period' => FeatureLimitPeriod::class,
-            'is_active' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'type' => FeatureType::class,
+        'limit_period' => FeatureLimitPeriod::class,
+        'is_active' => 'boolean',
+    ];
 
     /** @return HasMany<PlanFeature, $this> */
     public function planFeatures(): HasMany

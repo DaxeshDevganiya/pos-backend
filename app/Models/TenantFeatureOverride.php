@@ -24,15 +24,12 @@ class TenantFeatureOverride extends Model
         'created_by',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'enabled' => 'boolean',
-            'reason' => TenantFeatureOverrideReason::class,
-            'expires_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'enabled' => 'boolean',
+        'reason' => TenantFeatureOverrideReason::class,
+        'expires_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

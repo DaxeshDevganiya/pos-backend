@@ -20,13 +20,10 @@ class AdminUser extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'role' => AdminUserRole::class,
-            'last_login_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'role' => AdminUserRole::class,
+        'last_login_at' => 'datetime',
+        'password' => 'hashed',
+    ];
 }

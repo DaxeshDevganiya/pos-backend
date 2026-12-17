@@ -21,13 +21,10 @@ class OutletStock extends Model
         'qty_on_hand',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'qty_on_hand' => 'decimal:3',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'qty_on_hand' => 'decimal:3',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

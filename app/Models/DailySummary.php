@@ -35,28 +35,25 @@ class DailySummary extends Model
         'recalculated_at',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'business_date' => 'date',
-            'gross_sales' => 'decimal:2',
-            'discounts' => 'decimal:2',
-            'tax_total' => 'decimal:2',
-            'net_sales' => 'decimal:2',
-            'cash_sales' => 'decimal:2',
-            'upi_sales' => 'decimal:2',
-            'card_sales' => 'decimal:2',
-            'tab_sales' => 'decimal:2',
-            'expenses' => 'decimal:2',
-            'est_profit' => 'decimal:2',
-            'cancelled_value' => 'decimal:2',
-            'avg_bill_value' => 'decimal:2',
-            'hourly_sales' => 'array',
-            'top_items' => 'array',
-            'recalculated_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'business_date' => 'date',
+        'gross_sales' => 'decimal:2',
+        'discounts' => 'decimal:2',
+        'tax_total' => 'decimal:2',
+        'net_sales' => 'decimal:2',
+        'cash_sales' => 'decimal:2',
+        'upi_sales' => 'decimal:2',
+        'card_sales' => 'decimal:2',
+        'tab_sales' => 'decimal:2',
+        'expenses' => 'decimal:2',
+        'est_profit' => 'decimal:2',
+        'cancelled_value' => 'decimal:2',
+        'avg_bill_value' => 'decimal:2',
+        'hourly_sales' => 'array',
+        'top_items' => 'array',
+        'recalculated_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

@@ -26,15 +26,12 @@ class StockMovement extends Model
         'business_date',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'type' => StockMovementType::class,
-            'qty' => 'decimal:3',
-            'business_date' => 'date',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'type' => StockMovementType::class,
+        'qty' => 'decimal:3',
+        'business_date' => 'date',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

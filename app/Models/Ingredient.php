@@ -25,15 +25,12 @@ class Ingredient extends Model
         'supplier_id',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'unit' => IngredientUnit::class,
-            'cost_per_unit' => 'decimal:4',
-            'reorder_level' => 'decimal:3',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'unit' => IngredientUnit::class,
+        'cost_per_unit' => 'decimal:4',
+        'reorder_level' => 'decimal:3',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

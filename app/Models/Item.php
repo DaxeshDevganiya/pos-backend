@@ -17,6 +17,7 @@ class Item extends Model
 
     /** @use HasFactory<ItemFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     protected $table = 'items';
@@ -37,17 +38,14 @@ class Item extends Model
         'sort',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'price' => 'decimal:2',
-            'is_veg' => 'boolean',
-            'has_variants' => 'boolean',
-            'track_stock' => 'boolean',
-            'is_active' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'price' => 'decimal:2',
+        'is_veg' => 'boolean',
+        'has_variants' => 'boolean',
+        'track_stock' => 'boolean',
+        'is_active' => 'boolean',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

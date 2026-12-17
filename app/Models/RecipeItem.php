@@ -22,13 +22,10 @@ class RecipeItem extends Model
         'qty',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'qty' => 'decimal:3',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'qty' => 'decimal:3',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

@@ -28,18 +28,15 @@ class SupplierBill extends Model
         'photo_path',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'bill_date' => 'date',
-            'due_date' => 'date',
-            'amount' => 'decimal:2',
-            'gst_amount' => 'decimal:2',
-            'paid_amount' => 'decimal:2',
-            'status' => SupplierBillStatus::class,
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'bill_date' => 'date',
+        'due_date' => 'date',
+        'amount' => 'decimal:2',
+        'gst_amount' => 'decimal:2',
+        'paid_amount' => 'decimal:2',
+        'status' => SupplierBillStatus::class,
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

@@ -28,16 +28,13 @@ class WhatsappMessage extends Model
         'sent_at',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'payload' => 'array',
-            'status' => WhatsappMessageStatus::class,
-            'cost' => 'decimal:4',
-            'sent_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'payload' => 'array',
+        'status' => WhatsappMessageStatus::class,
+        'cost' => 'decimal:4',
+        'sent_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

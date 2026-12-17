@@ -23,16 +23,13 @@ class FeatureChangeLog extends Model
         'after_json',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'entity' => FeatureChangeLogEntity::class,
-            'action' => FeatureChangeLogAction::class,
-            'before_json' => 'array',
-            'after_json' => 'array',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'entity' => FeatureChangeLogEntity::class,
+        'action' => FeatureChangeLogAction::class,
+        'before_json' => 'array',
+        'after_json' => 'array',
+    ];
 
     /** @return BelongsTo<AdminUser, $this> */
     public function adminUser(): BelongsTo

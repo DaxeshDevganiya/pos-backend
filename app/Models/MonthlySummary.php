@@ -24,18 +24,15 @@ class MonthlySummary extends Model
         'input_gst',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'net_sales' => 'decimal:2',
-            'expenses' => 'decimal:2',
-            'expenses_by_cat' => 'array',
-            'est_profit' => 'decimal:2',
-            'output_gst' => 'array',
-            'input_gst' => 'decimal:2',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'net_sales' => 'decimal:2',
+        'expenses' => 'decimal:2',
+        'expenses_by_cat' => 'array',
+        'est_profit' => 'decimal:2',
+        'output_gst' => 'array',
+        'input_gst' => 'decimal:2',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

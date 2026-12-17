@@ -14,10 +14,11 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     use BelongsToTenant;
-
     use HasApiTokens;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     protected $table = 'users';
@@ -38,16 +39,13 @@ class User extends Authenticatable
 
     protected $hidden = ['pin_hash', 'password', 'remember_token'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'role' => UserRole::class,
-            'is_active' => 'boolean',
-            'last_login_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'role' => UserRole::class,
+        'is_active' => 'boolean',
+        'last_login_at' => 'datetime',
+        'password' => 'hashed',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

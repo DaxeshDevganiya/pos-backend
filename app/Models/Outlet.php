@@ -16,6 +16,7 @@ class Outlet extends Model
 
     /** @use HasFactory<OutletFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     protected $table = 'outlets';
@@ -30,13 +31,10 @@ class Outlet extends Model
         'is_active',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

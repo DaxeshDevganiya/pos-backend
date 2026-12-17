@@ -26,17 +26,14 @@ class TenantAddon extends Model
         'created_by',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'price' => 'decimal:2',
-            'billing' => TenantAddonBilling::class,
-            'status' => TenantAddonStatus::class,
-            'starts_at' => 'datetime',
-            'ends_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'price' => 'decimal:2',
+        'billing' => TenantAddonBilling::class,
+        'status' => TenantAddonStatus::class,
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

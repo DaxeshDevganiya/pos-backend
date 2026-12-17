@@ -5,15 +5,15 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToTenant;
 use Database\Factories\DeviceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
-class Device extends Model
+class Device extends Authenticatable
 {
     use BelongsToTenant;
-
     use HasApiTokens;
+
     /** @use HasFactory<DeviceFactory> */
     use HasFactory;
 
@@ -33,14 +33,11 @@ class Device extends Model
 
     protected $hidden = ['fcm_token'];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'last_sync_at' => 'datetime',
-            'is_active' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'last_sync_at' => 'datetime',
+        'is_active' => 'boolean',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

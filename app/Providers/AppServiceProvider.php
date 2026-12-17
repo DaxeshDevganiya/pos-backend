@@ -33,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($tenantKey($r)));
         RateLimiter::for('sync', fn (Request $r) => Limit::perMinute(30)->by($tenantKey($r)));
+        RateLimiter::for('otp-verify', fn (Request $r) => Limit::perMinute(10)->by('phone:'.($r->input('phone') ?? $r->ip())));
         RateLimiter::for('otp', fn (Request $r) => Limit::perMinute(5)->by('phone:'.($r->input('phone') ?? $r->ip())));
     }
 }

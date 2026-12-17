@@ -33,14 +33,11 @@ class Tenant extends Model
         'referred_by',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'language' => TenantLanguage::class,
-            'status' => TenantStatus::class,
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'language' => TenantLanguage::class,
+        'status' => TenantStatus::class,
+    ];
 
     /** @return HasMany<Outlet, $this> */
     public function outlets(): HasMany

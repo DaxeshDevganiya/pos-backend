@@ -23,15 +23,12 @@ class TaxRate extends Model
         'is_default',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'rate' => 'decimal:2',
-            'is_inclusive' => 'boolean',
-            'is_default' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'rate' => 'decimal:2',
+        'is_inclusive' => 'boolean',
+        'is_default' => 'boolean',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

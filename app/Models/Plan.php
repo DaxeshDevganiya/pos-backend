@@ -19,15 +19,12 @@ class Plan extends Model
         'sort',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'price_monthly' => 'decimal:2',
-            'price_yearly' => 'decimal:2',
-            'is_active' => 'boolean',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'price_monthly' => 'decimal:2',
+        'price_yearly' => 'decimal:2',
+        'is_active' => 'boolean',
+    ];
 
     /** @return HasMany<PlanFeature, $this> */
     public function features(): HasMany

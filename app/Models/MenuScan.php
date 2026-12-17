@@ -26,17 +26,14 @@ class MenuScan extends Model
         'error',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'source' => MenuScanSource::class,
-            'status' => MenuScanStatus::class,
-            'image_paths' => 'array',
-            'ocr_confidence' => 'decimal:2',
-            'draft' => 'array',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'source' => MenuScanSource::class,
+        'status' => MenuScanStatus::class,
+        'image_paths' => 'array',
+        'ocr_confidence' => 'decimal:2',
+        'draft' => 'array',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

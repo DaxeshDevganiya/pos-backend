@@ -27,18 +27,15 @@ class SubscriptionPayment extends Model
         'failure_reason',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'amount' => 'decimal:2',
-            'tax_amount' => 'decimal:2',
-            'status' => SubscriptionPaymentStatus::class,
-            'period_start' => 'date',
-            'period_end' => 'date',
-            'paid_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'tax_amount' => 'decimal:2',
+        'status' => SubscriptionPaymentStatus::class,
+        'period_start' => 'date',
+        'period_end' => 'date',
+        'paid_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

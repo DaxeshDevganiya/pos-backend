@@ -29,19 +29,16 @@ class Subscription extends Model
         'cancelled_at',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'billing_cycle' => SubscriptionBillingCycle::class,
-            'status' => SubscriptionStatus::class,
-            'trial_ends_at' => 'datetime',
-            'current_period_start' => 'datetime',
-            'current_period_end' => 'datetime',
-            'autopay_status' => SubscriptionAutopayStatus::class,
-            'cancelled_at' => 'datetime',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'billing_cycle' => SubscriptionBillingCycle::class,
+        'status' => SubscriptionStatus::class,
+        'trial_ends_at' => 'datetime',
+        'current_period_start' => 'datetime',
+        'current_period_end' => 'datetime',
+        'autopay_status' => SubscriptionAutopayStatus::class,
+        'cancelled_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

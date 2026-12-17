@@ -29,18 +29,15 @@ class Alert extends Model
         'business_date',
     ];
 
-    /** @return array<string, mixed> */
-    protected function casts(): array
-    {
-        return [
-            'type' => AlertType::class,
-            'severity' => AlertSeverity::class,
-            'data' => 'array',
-            'sent_whatsapp' => 'boolean',
-            'acknowledged_at' => 'datetime',
-            'business_date' => 'date',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'type' => AlertType::class,
+        'severity' => AlertSeverity::class,
+        'data' => 'array',
+        'sent_whatsapp' => 'boolean',
+        'acknowledged_at' => 'datetime',
+        'business_date' => 'date',
+    ];
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo
