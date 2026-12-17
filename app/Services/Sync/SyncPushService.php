@@ -2,6 +2,7 @@
 
 namespace App\Services\Sync;
 
+use App\Enums\BillEventAction;
 use App\Enums\SyncLogDirection;
 use App\Jobs\DeductStock;
 use App\Jobs\EvaluateLeakageRules;
@@ -415,13 +416,23 @@ class SyncPushService
             return;
         }
 
-        $billIds = Bill::whereIn('client_uuid', $billUuids)->pluck('id', 'client_uuid');
-        foreach ($billIds as $uuid => $id) {
-            DB::table('bill_events')->where('tenant_id', $this->tenantId)->where('bill_client_uuid', $uuid)->whereNull('bill_id')->update(['bill_id' => $id]);
+        // One query in the common case (no events for these bills); link orphans only when there are some.
+        $events = BillEvent::whereIn('bill_client_uuid', $billUuids)->get(['id', 'bill_id', 'bill_client_uuid', 'action', 'amount', 'occurred_at', 'business_date']);
+        if ($events->isEmpty()) {
+            return;
         }
 
-        $events = BillEvent::whereIn('bill_client_uuid', $billUuids)->whereIn('action', ['cancelled', 'deleted_after_print', 'refund'])
-            ->whereNotNull('bill_id')->orderBy('occurred_at')->get();
+        $orphans = $events->whereNull('bill_id');
+        if ($orphans->isNotEmpty()) {
+            $billIds = Bill::whereIn('client_uuid', $orphans->pluck('bill_client_uuid')->unique()->values())->pluck('id', 'client_uuid');
+            foreach ($billIds as $uuid => $id) {
+                DB::table('bill_events')->where('tenant_id', $this->tenantId)->where('bill_client_uuid', $uuid)->whereNull('bill_id')->update(['bill_id' => $id]);
+                $orphans->where('bill_client_uuid', $uuid)->each(fn (BillEvent $e) => $e->setAttribute('bill_id', $id));
+            }
+        }
+
+        $events = $events->whereIn('action', [BillEventAction::Cancelled, BillEventAction::DeletedAfterPrint, BillEventAction::Refund])
+            ->whereNotNull('bill_id')->sortBy('occurred_at')->values();
         if ($events->isEmpty()) {
             return;
         }
