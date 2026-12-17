@@ -10,6 +10,7 @@ use App\Http\Controllers\PlanController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SyncPullController;
+use App\Http\Controllers\SyncPushController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/ping', fn () => response()->json(['ok' => true]));
@@ -25,6 +26,7 @@ Route::prefix('v1')->group(function () {
         Route::get('subscription', [SubscriptionController::class, 'show']);
         Route::get('plans', [PlanController::class, 'index']);
         Route::get('sync/pull', SyncPullController::class)->middleware('throttle:sync');
+        Route::post('sync/push', SyncPushController::class)->middleware('throttle:sync');
 
         // Menu: device or staff can read; owner/manager can change.
         $menu = [

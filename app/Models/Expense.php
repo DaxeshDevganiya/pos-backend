@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use App\Enums\ExpensMode;
-use App\Enums\ExpensSource;
+use App\Enums\ExpenseMode;
+use App\Enums\ExpenseSource;
 use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Expens extends Model
+class Expense extends Model
 {
     use BelongsToTenant;
     use SoftDeletes;
@@ -35,8 +35,8 @@ class Expens extends Model
     /** @var array<string, string> */
     protected $casts = [
         'amount' => 'decimal:2',
-        'mode' => ExpensMode::class,
-        'source' => ExpensSource::class,
+        'mode' => ExpenseMode::class,
+        'source' => ExpenseSource::class,
         'gst_amount' => 'decimal:2',
         'business_date' => 'date',
     ];
@@ -59,10 +59,10 @@ class Expens extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** @return BelongsTo<Category, $this> */
+    /** @return BelongsTo<ExpenseCategory, $this> */
     public function category(): BelongsTo
     {
-        return $this->belongsTo(Category::class, 'category_id');
+        return $this->belongsTo(ExpenseCategory::class, 'category_id');
     }
 
     /** @return BelongsTo<Supplier, $this> */

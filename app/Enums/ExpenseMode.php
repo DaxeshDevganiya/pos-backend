@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ExpensMode: string
+enum ExpenseMode: string
 {
     case Cash = 'cash';
     case Upi = 'upi';

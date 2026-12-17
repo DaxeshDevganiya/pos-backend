@@ -41,10 +41,10 @@ class Supplier extends Model
         return $this->hasMany(Ingredient::class, 'supplier_id');
     }
 
-    /** @return HasMany<Expens, $this> */
-    public function expenss(): HasMany
+    /** @return HasMany<Expense, $this> */
+    public function expenses(): HasMany
     {
-        return $this->hasMany(Expens::class, 'supplier_id');
+        return $this->hasMany(Expense::class, 'supplier_id');
     }
 
     /** @return HasMany<SupplierBill, $this> */

@@ -52,10 +52,4 @@ class Category extends Model
     {
         return $this->hasMany(Item::class, 'category_id');
     }
-
-    /** @return HasMany<Expens, $this> */
-    public function expenss(): HasMany
-    {
-        return $this->hasMany(Expens::class, 'category_id');
-    }
 }

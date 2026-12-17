@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ExpensSource: string
+enum ExpenseSource: string
 {
     case Manual = 'manual';
     case Voice = 'voice';
