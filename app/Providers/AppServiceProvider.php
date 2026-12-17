@@ -2,6 +2,19 @@
 
 namespace App\Providers;
 
+use App\Contracts\PaymentGateway;
+use App\Contracts\SmsSender;
+use App\Enums\FeatureChangeLogEntity;
+use App\Models\Feature;
+use App\Models\Plan;
+use App\Models\PlanFeature;
+use App\Models\Subscription;
+use App\Models\TenantAddon;
+use App\Models\TenantFeatureOverride;
+use App\Observers\FeatureChangeLogObserver;
+use App\Services\Billing\FakeGateway;
+use App\Services\Entitlements;
+use App\Services\Sms\LogSmsSender;
 use App\Support\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+        $this->app->singleton(Entitlements::class);
+        $this->app->singleton(PaymentGateway::class, FakeGateway::class);
+        $this->app->bind(SmsSender::class, LogSmsSender::class);
     }
 
     public function boot(): void
@@ -24,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
             Model::shouldBeStrict();
         }
 
+        $this->observeEntitlementSources();
         $this->configureRateLimiters();
     }
 
@@ -35,5 +52,25 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('sync', fn (Request $r) => Limit::perMinute(30)->by($tenantKey($r)));
         RateLimiter::for('otp-verify', fn (Request $r) => Limit::perMinute(10)->by('phone:'.($r->input('phone') ?? $r->ip())));
         RateLimiter::for('otp', fn (Request $r) => Limit::perMinute(5)->by('phone:'.($r->input('phone') ?? $r->ip())));
+    }
+
+    private function observeEntitlementSources(): void
+    {
+        $watch = [
+            [Plan::class, FeatureChangeLogEntity::Plan, true],
+            [Feature::class, FeatureChangeLogEntity::Feature, true],
+            [PlanFeature::class, FeatureChangeLogEntity::PlanFeature, true],
+            [TenantFeatureOverride::class, FeatureChangeLogEntity::Override, false],
+            [TenantAddon::class, FeatureChangeLogEntity::Addon, false],
+            [Subscription::class, FeatureChangeLogEntity::Subscription, false],
+        ];
+
+        foreach ($watch as [$model, $entity, $global]) {
+            // observe() only takes class names (resolved through the container), so wire the instance by hand.
+            $observer = new FeatureChangeLogObserver($entity, $global);
+            $model::created(fn ($m) => $observer->created($m));
+            $model::updated(fn ($m) => $observer->updated($m));
+            $model::deleted(fn ($m) => $observer->deleted($m));
+        }
     }
 }

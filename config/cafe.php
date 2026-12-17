@@ -13,4 +13,15 @@ return [
         'max_attempts' => 5,
         'lock_seconds' => 300,
     ],
+    'entitlements' => [
+        'cache_ttl' => 300,     // seconds
+    ],
+    'billing' => [
+        'gateway' => env('CAFE_BILLING_GATEWAY', 'fake'),
+        'webhook_secret' => env('CAFE_BILLING_WEBHOOK_SECRET', 'local-webhook-secret'),
+        'gst_rate' => '18',      // % GST charged on top of plan price
+        'max_attempts' => 4,     // first charge + 3 daily retries, then past_due
+        'retry_every_hours' => 24,
+        'grace_days' => 7,       // past_due keeps paid features this long, then expired
+    ],
 ];

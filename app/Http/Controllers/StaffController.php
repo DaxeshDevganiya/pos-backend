@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Exceptions\ApiException;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\Entitlements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -15,7 +16,7 @@ class StaffController extends Controller
 {
     private const FIELDS = ['id', 'outlet_id', 'name', 'phone', 'role', 'is_active', 'last_login_at'];
 
-    public function __construct(private readonly ActivityLogger $activity) {}
+    public function __construct(private readonly ActivityLogger $activity, private readonly Entitlements $entitlements) {}
 
     public function index(): JsonResponse
     {
@@ -31,6 +32,7 @@ class StaffController extends Controller
     {
         $tenantId = (int) $request->user()->tenant_id;
         $data = $request->validate($this->rules($tenantId, null));
+        $this->entitlements->assertCapacity($tenantId, 'staff_users');
 
         $staff = User::create([
             'tenant_id' => $tenantId, 'outlet_id' => $data['outlet_id'] ?? null, 'name' => $data['name'],
@@ -45,6 +47,10 @@ class StaffController extends Controller
     {
         $this->guardManageable($staff);
         $data = $request->validate($this->rules((int) $request->user()->tenant_id, $staff));
+
+        if (($data['is_active'] ?? false) && ! $staff->is_active) {
+            $this->entitlements->assertCapacity((int) $request->user()->tenant_id, 'staff_users');
+        }
 
         $pin = $data['pin'] ?? null;
         unset($data['pin']);

@@ -7,21 +7,24 @@ use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\Device;
 use App\Models\Outlet;
+use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Entitlements;
 use App\Services\Sms\LogSmsSender;
-use Database\Seeders\PlanSeeder;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\RefreshDatabaseFast;
 use Tests\Support\CapturingSmsSender;
+use Tests\Support\MakesTenants;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
+    use MakesTenants;
     use RefreshDatabaseFast;
 
     private CapturingSmsSender $sms;
@@ -34,14 +37,14 @@ class AuthTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(PlanSeeder::class);
+        $this->seedPlans();
         Cache::flush();
         $this->sms = new CapturingSmsSender;
         $this->app->instance(SmsSender::class, $this->sms);
         Event::listen(MessageLogged::class, fn (MessageLogged $e) => $this->logged[] = $e->message.json_encode($e->context));
     }
 
-    private function signUp(string $phone = '9876543210'): array
+    private function signUp(string $phone = '9876543210', bool $pro = true): array
     {
         $this->postJson('/api/v1/auth/otp', ['phone' => $phone])->assertOk();
         $code = $this->sms->lastCode();
@@ -50,6 +53,11 @@ class AuthTest extends TestCase
         $res = $this->postJson('/api/v1/auth/verify', [
             'phone' => $phone, 'code' => $code, 'business_name' => 'Chai Point', 'owner_name' => 'Ravi', 'city' => 'Surat',
         ])->assertStatus(201);
+
+        // Free allows only the owner; staff logins are a Pro feature, so most flows run on Pro.
+        $pro && Subscription::withoutGlobalScopes()->where('tenant_id', Tenant::where('phone', $phone)->value('id'))
+            ->update(['plan_id' => Plan::where('code', 'pro')->value('id')]);
+        app(Entitlements::class)->flush((int) Tenant::where('phone', $phone)->value('id'));
 
         return $res->json();
     }
@@ -70,7 +78,7 @@ class AuthTest extends TestCase
 
     public function test_sign_up_creates_tenant_outlet_owner_and_free_subscription(): void
     {
-        $r = $this->signUp();
+        $r = $this->signUp(pro: false);
 
         $tenant = Tenant::where('phone', '9876543210')->firstOrFail();
         $this->assertTrue($r['is_new']);

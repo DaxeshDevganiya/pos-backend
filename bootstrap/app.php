@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ApiException;
+use App\Http\Middleware\EnsureFeature;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\ForgetTenantContext;
 use App\Http\Middleware\ResolveTenant;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(SubstituteBindings::class, ResolveTenant::class);
         $middleware->alias([
             'tenant' => ResolveTenant::class,
+            'feature' => EnsureFeature::class,
             'role' => EnsureRole::class,
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
