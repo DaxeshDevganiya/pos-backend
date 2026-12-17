@@ -2,13 +2,20 @@
 
 use App\Http\Controllers\Auth\OtpController;
 use App\Http\Controllers\Auth\PinController;
+use App\Http\Controllers\CashDayController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\EntitlementController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\ExpenseParseController;
 use App\Http\Controllers\GatewayWebhookController;
+use App\Http\Controllers\LoyaltyRuleController;
 use App\Http\Controllers\Menu;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SyncPullController;
 use App\Http\Controllers\SyncPushController;
 use Illuminate\Support\Facades\Route;
@@ -73,7 +80,49 @@ Route::prefix('v1')->group(function () {
             Route::post('devices/register', [DeviceController::class, 'register'])->middleware('role:owner,manager');
             Route::get('devices', [DeviceController::class, 'index'])->middleware('role:owner,manager');
 
+            // Customers: cashiers can add and edit; owner/manager delete.
+            Route::middleware('role:owner,manager,cashier')->group(function () {
+                Route::get('customers', [CustomerController::class, 'index']);
+                Route::get('customers/{id}', [CustomerController::class, 'show'])->whereNumber('id');
+                Route::post('customers', [CustomerController::class, 'store']);
+                Route::patch('customers/{id}', [CustomerController::class, 'update'])->whereNumber('id');
+                Route::get('customers/{id}/ledger', [CustomerController::class, 'ledger'])->middleware('feature:monthly_tabs')->whereNumber('id');
+                Route::post('customers/{id}/tab-payments', [CustomerController::class, 'tabPayment'])->middleware('feature:monthly_tabs')->whereNumber('id');
+                Route::middleware('feature:loyalty')->group(function () {
+                    Route::get('customers/{id}/loyalty', [CustomerController::class, 'loyalty'])->whereNumber('id');
+                    Route::post('customers/{id}/loyalty/redeem', [CustomerController::class, 'redeem'])->whereNumber('id');
+                });
+                Route::get('cash-days/{date}', [CashDayController::class, 'show']);
+                Route::post('cash-days/open', [CashDayController::class, 'open']);
+                Route::post('cash-days/close', [CashDayController::class, 'close']);
+                Route::apiResource('expenses', ExpenseController::class)->only(['index', 'show', 'store', 'update']);
+                Route::post('expenses/parse', [ExpenseParseController::class, 'store']);
+                Route::get('expenses/parse/{id}', [ExpenseParseController::class, 'show']);
+            });
+
+            Route::middleware('role:owner,manager')->group(function () {
+                Route::delete('customers/{id}', [CustomerController::class, 'destroy'])->whereNumber('id');
+                Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy']);
+                Route::apiResource('loyalty-rules', LoyaltyRuleController::class)->parameters(['loyalty-rules' => 'id'])->middleware('feature:loyalty');
+
+                Route::middleware('feature:supplier_dues')->group(function () {
+                    Route::apiResource('suppliers', SupplierController::class)->parameters(['suppliers' => 'id']);
+                    Route::get('suppliers/{id}/bills', [SupplierController::class, 'bills']);
+                    Route::post('suppliers/{id}/bills', [SupplierController::class, 'storeBill']);
+                    Route::post('suppliers/{id}/payments', [SupplierController::class, 'storePayment']);
+                });
+
+                Route::middleware('feature:stock')->group(function () {
+                    Route::apiResource('ingredients', StockController::class)->parameters(['ingredients' => 'id']);
+                    Route::get('stock', [StockController::class, 'levels']);
+                    Route::post('stock/movements', [StockController::class, 'move']);
+                    Route::get('menu/items/{id}/recipe', [StockController::class, 'recipe']);
+                    Route::put('menu/items/{id}/recipe', [StockController::class, 'setRecipe']);
+                });
+            });
+
             Route::middleware('role:owner')->group(function () {
+                Route::post('cash-days/reopen', [CashDayController::class, 'reopen']);
                 Route::delete('devices/{device}', [DeviceController::class, 'revoke']);
                 Route::post('subscription/trial', [SubscriptionController::class, 'trial']);
                 Route::post('subscription/autopay', [SubscriptionController::class, 'autopay']);

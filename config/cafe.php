@@ -29,4 +29,7 @@ return [
         'ocr_min_confidence' => 70,    // on-device OCR below this goes to the AI fallback
         'scan_max_images' => 5,
     ],
+    'day_close' => [
+        'short_alert' => 100,          // counted cash short by more than this (rupees) raises a cash_mismatch alert
+    ],
 ];

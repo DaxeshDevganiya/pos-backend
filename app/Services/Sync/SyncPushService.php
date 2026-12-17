@@ -14,6 +14,7 @@ use App\Models\CashDay;
 use App\Models\Device;
 use App\Models\Expense;
 use App\Models\SyncLog;
+use App\Services\LoyaltyService;
 use App\Support\Money;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -42,6 +43,9 @@ class SyncPushService
 
     /** @var array<int, int> */
     private array $stockBills = [];
+
+    /** @var array<int, object> */
+    private array $loyaltyBills = [];
 
     /** @var array<int, int> */
     private array $newEventIds = [];
@@ -201,8 +205,9 @@ class SyncPushService
 
         foreach ($all as $i => $b) {
             $this->dates[$b['business_date']] = true;
+            $this->stockBills[] = $ids[$i];
             if (in_array($b['status'], ['paid', 'tab'], true)) {
-                $this->stockBills[] = $ids[$i];
+                $this->loyaltyBills[] = (object) ['id' => $ids[$i], 'customer_id' => $b['customer_id'] ?? null, 'total' => self::money($b['total']), 'status' => $b['status'], 'user_id' => $b['user_id']];
                 $this->log('bill.completed', 'bills', $ids[$i], [
                     'bill_no' => $b['bill_no'], 'total' => self::money($b['total']),
                     'modes' => array_values(array_unique(array_column($b['payments'] ?? [], 'mode'))), 'items_count' => count($b['items']),
@@ -705,6 +710,10 @@ class SyncPushService
             $balance = (string) DB::table('customer_ledger')->where('tenant_id', $this->tenantId)->where('customer_id', $id)->sum('amount');
             DB::table('customers')->where('id', $id)->where('tenant_id', $this->tenantId)
                 ->update(['tab_balance' => BillTotals::m($balance)->toDecimal(), 'updated_at' => $this->now]);
+            $limit = DB::table('customers')->where('id', $id)->value('credit_limit');
+            if ($limit !== null && (float) $limit > 0 && BillTotals::m($balance)->paise() > BillTotals::m((string) $limit)->paise()) {
+                $this->log('tab.limit_exceeded', 'customers', (int) $id, ['balance' => BillTotals::m($balance)->toDecimal(), 'credit_limit' => (string) $limit], null, null);
+            }
         }
     }
 
@@ -771,6 +780,7 @@ class SyncPushService
             UpdateItemDailySales::dispatch($t, $o, $dates);
         }
         $this->newEventIds && EvaluateLeakageRules::dispatch($t, $this->newEventIds);
+        $this->loyaltyBills && app(LoyaltyService::class)->earnForBills($t, $this->loyaltyBills);
         $this->stockBills && DeductStock::dispatch($t, $o, array_values(array_unique($this->stockBills)));
     }
 

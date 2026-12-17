@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Menu;
 
 use App\Http\Controllers\Controller;
+use App\Models\Outlet;
 use App\Services\ActivityLogger;
 use App\Services\Entitlements;
 use App\Support\TenantContext;
@@ -28,8 +29,14 @@ abstract class MenuResourceController extends Controller
     /** Log name, e.g. "item" -> menu.item_created */
     protected string $entity;
 
+    /** When set, writes log as "{prefix}.created|updated|deleted" instead of menu.{entity}_*. */
+    protected ?string $eventPrefix = null;
+
     /** @var array<int, string> validated keys that are not columns */
     protected array $extra = [];
+
+    /** The current request, for persist() hooks that need it. */
+    protected Request $request;
 
     public function __construct(protected readonly ActivityLogger $activity, protected readonly Entitlements $entitlements) {}
 
@@ -51,6 +58,7 @@ abstract class MenuResourceController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $this->request = $request;
         $rules = $this->rules($request, null);
         $table = (new $this->model)->getTable();
 
@@ -60,13 +68,14 @@ abstract class MenuResourceController extends Controller
 
         $data = $request->validate($rules);
         $model = DB::transaction(fn () => $this->persist(new $this->model, $data));
-        $this->activity->log("menu.{$this->entity}_created", $this->summary($model), $model);
+        $this->activity->log($this->event('created'), $this->summary($model), $model);
 
         return response()->json(['data' => $this->present($model)], 201);
     }
 
     public function update(Request $request, string $id): JsonResponse
     {
+        $this->request = $request;
         $model = $this->find($id);
         $data = $request->validate($this->rules($request, $model));
         $before = $model->getAttributes();
@@ -74,20 +83,32 @@ abstract class MenuResourceController extends Controller
         DB::transaction(fn () => $this->persist($model, $data));
         $changes = array_keys(Arr::except($model->getChanges(), ['updated_at']));
 
-        $this->activity->log("menu.{$this->entity}_updated", $this->summary($model) + ['fields' => $changes], $model);
+        $this->activity->log($this->event('updated'), $this->summary($model) + ['fields' => $changes], $model);
         $this->afterUpdate($model, $before);
 
         return response()->json(['data' => $this->present($model)]);
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(Request $request, string $id): JsonResponse
     {
+        $this->request = $request;
         $model = $this->find($id);
         $this->guardDelete($model);
         DB::transaction(fn () => $this->remove($model));
-        $this->activity->log("menu.{$this->entity}_deleted", $this->summary($model), $model);
+        $this->activity->log($this->event('deleted'), $this->summary($model), $model);
 
         return response()->json(['ok' => true]);
+    }
+
+    protected function event(string $action): string
+    {
+        return $this->eventPrefix ? "{$this->eventPrefix}.{$action}" : "menu.{$this->entity}_{$action}";
+    }
+
+    /** The outlet a write belongs to: the device's, the user's, else the cafe's first outlet. */
+    protected function outletId(Request $request): int
+    {
+        return (int) ($request->attributes->get('outlet_id') ?? Outlet::orderBy('id')->value('id'));
     }
 
     protected function find(string $id): Model
